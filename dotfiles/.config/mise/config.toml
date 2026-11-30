@@ -47,7 +47,8 @@ terraform = "1.16.6"
 flux2 = "2.9.6"
 vault = "2.2.0"
 1password-cli = "2.41.1"
-ffmpeg = "latest"
+ffmpeg = "9.0.2"
+spectral = "6.17.1"
 
 [tasks.fonts]
 description = "Install MesloLGS NF fonts (Powerlevel10k recommended)"
