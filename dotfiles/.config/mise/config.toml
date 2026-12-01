@@ -53,26 +53,39 @@ spectral = "6.17.1"
 [tasks.fonts]
 description = "Install MesloLGS NF fonts (Powerlevel10k recommended)"
 run = """
+set -euo pipefail
 FONTS_DIR="${HOME}/.local/share/fonts/NerdFonts"
 mkdir -p "${FONTS_DIR}"
 
-# MesloLGS NF (Powerlevel10k recommended)
 MESLO_URL="https://github.com/romkatv/powerlevel10k-media/raw/master"
+INSTALLED_NEW=0
+
 for f in "MesloLGS NF Regular.ttf" "MesloLGS NF Bold.ttf" "MesloLGS NF Italic.ttf" "MesloLGS NF Bold Italic.ttf"; do
-    if [ ! -f "${FONTS_DIR}/${f}" ]; then
-        curl -fsSL "${MESLO_URL}/$(echo "$f" | sed 's/ /%20/g')" -o "${FONTS_DIR}/${f}" 2>/dev/null || true
+    dest="${FONTS_DIR}/${f}"
+    if [ ! -s "${dest}" ]; then
+        encoded="${f// /%20}"
+        tmp="${dest}.tmp.$$"
+        if curl -fsSL --retry 3 "${MESLO_URL}/${encoded}" -o "${tmp}"; then
+            mv -f "${tmp}" "${dest}"
+            INSTALLED_NEW=1
+        else
+            rm -f "${tmp}"
+            echo "[ERROR] Failed to download font: ${f}" >&2
+            exit 1
+        fi
     fi
 done
 
-# Refresh font cache
-if command -v fc-cache >/dev/null 2>&1; then
-    fc-cache -f "${FONTS_DIR}" >/dev/null 2>&1 || true
+if [ "${INSTALLED_NEW}" -eq 1 ] && command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "${FONTS_DIR}"
 fi
+echo "[OK] MesloLGS NF fonts verified in ${FONTS_DIR}."
 """
 
 [tasks.obsidian]
 description = "Install Obsidian non-root via Flatpak (--user)"
 run = """
+set -euo pipefail
 if ! command -v flatpak >/dev/null 2>&1; then
     echo "[ERROR] flatpak CLI is not installed." >&2
     echo "Please run './setup.sh --packages' or 'sudo apt-get install -y flatpak' first." >&2
@@ -89,7 +102,6 @@ else
     flatpak install --user -y flathub md.obsidian.Obsidian
 fi
 
-# Ensure ~/.local/bin is present and create a CLI launcher shim
 mkdir -p "${HOME}/.local/bin"
 cat <<'EOF' > "${HOME}/.local/bin/obsidian"
 #!/usr/bin/env bash
@@ -97,6 +109,35 @@ exec flatpak run md.obsidian.Obsidian "$@"
 EOF
 chmod +x "${HOME}/.local/bin/obsidian"
 echo "[OK] Obsidian installed successfully. Run with 'obsidian' or launch from desktop menu."
+"""
+
+[tasks.tmux-plugins]
+description = "Install Tmux plugins headlessly via TPM"
+run = """
+set -euo pipefail
+TPM_INSTALL="${HOME}/.tmux/plugins/tpm/bin/install_plugins"
+if [ -x "${TPM_INSTALL}" ]; then
+    if command -v tmux >/dev/null 2>&1; then
+        "${TPM_INSTALL}"
+        echo "[OK] Tmux plugins verified via TPM."
+    else
+        echo "[WARN] tmux binary not in PATH yet; skipping headless TPM install."
+    fi
+else
+    echo "[WARN] TPM not found at ${TPM_INSTALL}; skipping Tmux plugin install."
+fi
+"""
+
+[tasks.nvim-plugins]
+description = "Bootstrap Neovim plugins and compile native extensions headlessly"
+run = """
+set -euo pipefail
+if command -v nvim >/dev/null 2>&1; then
+    NVIM_NO_UPDATE=1 nvim --headless "+qa"
+    echo "[OK] Neovim plugins initialized."
+else
+    echo "[WARN] nvim binary not in PATH yet; skipping headless plugin bootstrap."
+fi
 """
 
 [settings.python]

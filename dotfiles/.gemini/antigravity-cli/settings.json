@@ -6,10 +6,7 @@
     "allow": [
       "command(./bin/clj-kondo)",
       "command(.venv/bin/pytest)",
-      "command(Get-ChildItem)",
-      "command(Get-Item)",
-      "command(Select-String)",
-      "command(Test-Path)",
+      "command(~/trioptima/codebase/my-dev-setup/ai-scripts/*)",
       "command(acli jira workitem view)",
       "command(cat)",
       "command(docker compose logs)",
