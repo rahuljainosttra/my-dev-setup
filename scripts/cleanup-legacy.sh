@@ -24,14 +24,31 @@ has_element() {
     return 1
 }
 
+can_run_priv() {
+    if [ "$EUID" -eq 0 ]; then
+        return 0
+    fi
+    if ! has_cmd sudo; then
+        return 1
+    fi
+    if sudo -n true 2>/dev/null; then
+        return 0
+    fi
+    if [ -t 0 ]; then
+        sudo -v
+        return $?
+    fi
+    return 1
+}
+
 run_priv() {
     if [ "$EUID" -eq 0 ]; then
         "$@"
-    elif has_cmd sudo; then
+    elif can_run_priv; then
         sudo "$@"
     else
-        log_error "Root privileges required for '$*', and 'sudo' is not installed."
-        exit 1
+        log_error "Root privileges required for '$*', and no interactive sudo session is available."
+        return 1
     fi
 }
 
@@ -184,6 +201,7 @@ for asdf_path in "${ASDF_REMOVALS[@]}"; do
         if [ "${DRY_RUN}" = true ]; then
             log_info "[DRY-RUN] Would remove legacy asdf file/dir: ${asdf_path}"
         else
+            [ -d "${asdf_path}" ] && chmod -R u+w "${asdf_path}" 2>/dev/null || true
             rm -rf "${asdf_path}"
             log_success "Removed legacy asdf file/dir: ${asdf_path}"
         fi
@@ -385,13 +403,17 @@ if has_cmd snap; then
                 [ -n "${name}" ] && log_info "  - ${name} (rev ${rev})"
             done <<< "${DISABLED_SNAPS}"
         else
-            log_info "Pruning disabled snap revisions..."
-            while read -r name rev; do
-                if [ -n "${name}" ] && [ -n "${rev}" ]; then
-                    run_priv snap remove "${name}" --revision="${rev}" 2>/dev/null || true
-                fi
-            done <<< "${DISABLED_SNAPS}"
-            log_success "Disabled snap revisions pruned."
+            if can_run_priv; then
+                log_info "Pruning disabled snap revisions..."
+                while read -r name rev; do
+                    if [ -n "${name}" ] && [ -n "${rev}" ]; then
+                        run_priv snap remove "${name}" --revision="${rev}" 2>/dev/null || true
+                    fi
+                done <<< "${DISABLED_SNAPS}"
+                log_success "Disabled snap revisions pruned."
+            else
+                log_warn "Skipping disabled snap revision prune (requires interactive sudo)."
+            fi
         fi
     fi
 fi
@@ -471,6 +493,7 @@ if [ "${UNINSTALL_MISE}" = true ]; then
                 log_info "[DRY-RUN] Would remove leftover mise directory/file: ${path}"
             else
                 if [ -w "$(dirname "${path}")" ]; then
+                    [ -d "${path}" ] && chmod -R u+w "${path}" 2>/dev/null || true
                     rm -rf "${path}"
                 else
                     run_priv rm -rf "${path}" 2>/dev/null || true
@@ -502,10 +525,12 @@ done
 if has_cmd apt-get; then
     if [ "${DRY_RUN}" = true ]; then
         log_info "[DRY-RUN] Would clean APT archive cache (apt-get clean)"
-    else
+    elif can_run_priv; then
         log_info "Cleaning APT archive cache..."
         run_priv apt-get clean
         log_success "APT archive cache cleaned."
+    else
+        log_warn "Skipping APT archive cache cleanup (requires interactive sudo)."
     fi
 fi
 

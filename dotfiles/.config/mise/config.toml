@@ -118,7 +118,7 @@ set -euo pipefail
 TPM_INSTALL="${HOME}/.tmux/plugins/tpm/bin/install_plugins"
 if [ -x "${TPM_INSTALL}" ]; then
     if command -v tmux >/dev/null 2>&1; then
-        "${TPM_INSTALL}"
+        TMUX_PLUGIN_MANAGER_PATH="${HOME}/.tmux/plugins/" "${TPM_INSTALL}"
         echo "[OK] Tmux plugins verified via TPM."
     else
         echo "[WARN] tmux binary not in PATH yet; skipping headless TPM install."
