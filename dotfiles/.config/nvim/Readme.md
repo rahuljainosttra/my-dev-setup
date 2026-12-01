@@ -4,7 +4,7 @@ Neovim (`0.12.6`), its runtime dependencies, `~/.config/nvim` symlink, and headl
 
 ```bash
 # Full setup or targeted Neovim setup from repo root
-./setup.sh --dotfiles --tools --nvim
+make dotfiles tools nvim
 ```
 
 ### Clojure / Frontend LSP
