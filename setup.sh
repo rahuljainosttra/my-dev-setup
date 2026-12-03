@@ -87,6 +87,7 @@ fi
 mise trust --quiet "${SCRIPT_DIR}/mise.toml" >/dev/null 2>&1 || true
 mise trust --quiet "${SCRIPT_DIR}/dotfiles/.config/mise/config.toml" >/dev/null 2>&1 || true
 [[ ! -e "${HOME}/.config/mise/config.toml" ]] && export MISE_CONFIG_DIR="${SCRIPT_DIR}/dotfiles/.config/mise"
+export MISE_CONFIG_ROOT="${SCRIPT_DIR}"
 
 log_info "Running declarative workstation bootstrap via mise..."
 mise -C "${SCRIPT_DIR}" bootstrap --yes --force-dotfiles "${MISE_ARGS[@]}"

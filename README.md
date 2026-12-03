@@ -6,7 +6,7 @@ An idempotent, declarative bootstrap configuration and dotfiles manager for sett
 
 ## 🛠 Features
 
-- **Day-0 + Day-2 Workflow**: Zero-dependency `./setup.sh` for clean machines (before `make` or `mise` exist) + ergonomic `Makefile` for modular Day-2 operations (`make status`, `make plan`, `make update`, `make clean`).
+- **Day-0 + Day-2 Workflow**: Zero-dependency `./setup.sh` for clean machines (before `make` or `mise` exist) + ergonomic `Makefile` for modular Day-2 operations (`make sync`, `make status`, `make plan`, `make update`, `make clean`).
 - **System Packages**: Installs build essentials, compilation libraries, and core CLI utilities (`curl`, `git`, `zsh`, `ca-certificates`, `libncurses-dev`, etc.) declaratively via `[bootstrap.packages]`.
 - **Rootless Docker CE**: Automated configuration of official Docker APT repository (`[bootstrap.apt.sources.docker]`), rootless extras (`docker-ce-rootless-extras`, `uidmap`, `dbus-user-session`), masking of rootful `docker.service`/`docker.socket` (`[bootstrap.services]`), `secretservice` credential helper, and user-scoped `docker.service`.
 - **Shell & Prompt**: Configures `zsh` as default shell (`[bootstrap.user]`), clones Oh My Zsh, Powerlevel10k theme, and custom plugins (`zsh-syntax-highlighting`, `zsh-vi-mode`) declaratively.
@@ -77,6 +77,8 @@ Run `make` (or `make help`) to list all available targets. Targets can be chaine
 | `make plan` | Preview planned resource changes without applying (`mise bootstrap plan`) |
 | `make status` | Show current convergence status (`mise bootstrap status`) |
 | `make dry-run` | Simulate bootstrap execution without applying changes (`./setup.sh --dry-run`) |
+| `make sync` | Sync user-space repos, dotfiles & tools with `mise` config and prune unused versions |
+| `make sync-dry` | Preview user-space `mise` config sync and unused tool pruning (`--dry-run`) |
 | `make update` | Refresh repos and upgrade installed packages & tools (`--update --upgrade`) |
 | `make packages` | Install system APT packages & configure rootless Docker (`--only packages,services`) |
 | `make dotfiles` | Symlink dotfiles and merge agent settings (`--only dotfiles --force-dotfiles`) |

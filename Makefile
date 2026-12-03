@@ -26,9 +26,11 @@ ifeq ($(wildcard $(HOME)/.config/mise/config.toml),)
 export MISE_CONFIG_DIR := $(CURDIR)/dotfiles/.config/mise
 endif
 
+export MISE_CONFIG_ROOT := $(CURDIR)
+
 MISE := mise -C "$(CURDIR)"
 
-.PHONY: help all bootstrap plan status dry-run update \
+.PHONY: help all bootstrap plan status dry-run sync sync-dry update \
         packages dotfiles tools fonts obsidian tmux nvim \
         clean-dry clean clean-all check-not-root
 
@@ -57,6 +59,16 @@ status: check-not-root ## Show current convergence status of all configured part
 
 dry-run: check-not-root ## Simulate full bootstrap execution without applying changes
 	@ALLOW_ROOT="$(ALLOW_ROOT)" "$(CURDIR)/setup.sh" --dry-run $(ARGS)
+
+sync: check-not-root ## Sync repos, dotfiles & tools with mise config and prune unused versions
+	@mise trust --quiet "$(CURDIR)/mise.toml" >/dev/null 2>&1 || true
+	@mise trust --quiet "$(CURDIR)/dotfiles/.config/mise/config.toml" >/dev/null 2>&1 || true
+	@$(MISE) bootstrap --only repos,dotfiles,tools --force-dotfiles --prune-dotfiles --yes $(ARGS)
+	@case " $(ARGS) " in *" -n "*|*" --dry-run "*) $(MISE) prune --dry-run ;; *) $(MISE) prune --yes ;; esac
+
+sync-dry: check-not-root ## Preview mise config sync & unused tool pruning (--dry-run)
+	@$(MISE) bootstrap --only repos,dotfiles,tools --force-dotfiles --prune-dotfiles --dry-run $(ARGS)
+	@$(MISE) prune --dry-run
 
 update: check-not-root ## Refresh repos and upgrade installed packages & tools
 	@if [ "$$EUID" -ne 0 ] && command -v sudo >/dev/null 2>&1; then sudo -v; fi

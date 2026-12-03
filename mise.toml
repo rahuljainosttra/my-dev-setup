@@ -4,12 +4,13 @@ set -euo pipefail
 TARGET_USER="${SUDO_USER:-${USER:-$(id -un 2>/dev/null || whoami)}}"
 TARGET_HOME="$(getent passwd "${TARGET_USER}" 2>/dev/null | cut -d: -f6 || true)"
 [ -z "${TARGET_HOME}" ] && TARGET_HOME="${HOME:-}"
+CONFIG_ROOT="${MISE_CONFIG_ROOT:-$(pwd)}"
 
 # Ensure ~/.docker/config.json exists with rootless context & secretservice helper
 mkdir -p "${TARGET_HOME}/.docker"
 chmod 700 "${TARGET_HOME}/.docker"
 if [ ! -f "${TARGET_HOME}/.docker/config.json" ]; then
-    cp "${MISE_CONFIG_ROOT}/dotfiles/.docker/config.json" "${TARGET_HOME}/.docker/config.json"
+    cp "${CONFIG_ROOT}/dotfiles/.docker/config.json" "${TARGET_HOME}/.docker/config.json"
 fi
 chmod 600 "${TARGET_HOME}/.docker/config.json"
 
@@ -80,10 +81,11 @@ touch "${HOME}/.zshrc.local"
 """
 post-dotfiles = """
 set -euo pipefail
+CONFIG_ROOT="${MISE_CONFIG_ROOT:-$(pwd)}"
 # Manage Antigravity CLI settings without a brittle symlink (CLI rewrites settings.json atomically)
 AGY_DIR="${HOME}/.gemini/antigravity-cli"
 AGY_DEST="${AGY_DIR}/settings.json"
-AGY_SRC="${MISE_CONFIG_ROOT}/dotfiles/.gemini/antigravity-cli/settings.json"
+AGY_SRC="${CONFIG_ROOT}/dotfiles/.gemini/antigravity-cli/settings.json"
 
 if [ -f "${AGY_SRC}" ]; then
     mkdir -p "${AGY_DIR}"
