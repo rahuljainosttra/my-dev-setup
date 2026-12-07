@@ -1,5 +1,5 @@
 require("nvim-treesitter").setup()
-require("nvim-treesitter").install({ "go", "javascript", "clojure", "ecma", "jsx", "yaml" })
+require("nvim-treesitter").install({ "go", "javascript", "clojure", "ecma", "jsx", "yaml", "python" })
 vim.treesitter.language.register("yaml", "yaml.openapi")
 
 local group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true })
