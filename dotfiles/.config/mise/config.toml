@@ -49,6 +49,7 @@ vault = "2.2.0"
 1password-cli = "2.41.1"
 ffmpeg = "9.0.2"
 spectral = "6.17.1"
+"npm:@speclynx/api-language-server" = "1.7.0"
 
 [tasks.fonts]
 description = "Install MesloLGS NF fonts (Powerlevel10k recommended)"
