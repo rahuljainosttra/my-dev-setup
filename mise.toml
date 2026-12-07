@@ -1,6 +1,6 @@
 [bootstrap.hooks]
 post-packages = """
-set -euo pipefail
+set -eu
 TARGET_USER="${SUDO_USER:-${USER:-$(id -un 2>/dev/null || whoami)}}"
 TARGET_HOME="$(getent passwd "${TARGET_USER}" 2>/dev/null | cut -d: -f6 || true)"
 [ -z "${TARGET_HOME}" ] && TARGET_HOME="${HOME:-}"
@@ -55,7 +55,7 @@ if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ -d "${TARGET_HOME}/.dock
 fi
 """
 pre-repos = """
-set -euo pipefail
+set -eu
 if [ ! -d "${HOME}/.oh-my-zsh/.git" ]; then
     if [ -d "${HOME}/.oh-my-zsh" ]; then
         mv "${HOME}/.oh-my-zsh" "${HOME}/.oh-my-zsh.bak.$(date +%Y%m%d_%H%M%S)"
@@ -64,7 +64,7 @@ if [ ! -d "${HOME}/.oh-my-zsh/.git" ]; then
 fi
 """
 pre-dotfiles = """
-set -euo pipefail
+set -eu
 if [ ! -f "${HOME}/.gitconfig.local" ]; then
     NAME="$(git config --global user.name 2>/dev/null || echo "User")"
     EMAIL="$(git config --global user.email 2>/dev/null || echo "user@example.com")"
@@ -80,7 +80,7 @@ fi
 touch "${HOME}/.zshrc.local"
 """
 post-dotfiles = """
-set -euo pipefail
+set -eu
 CONFIG_ROOT="${MISE_CONFIG_ROOT:-$(pwd)}"
 # Manage Antigravity CLI settings without a brittle symlink (CLI rewrites settings.json atomically)
 AGY_DIR="${HOME}/.gemini/antigravity-cli"
@@ -208,6 +208,7 @@ run = "mise bootstrap status"
 
 [tasks.bootstrap]
 description = "Install global tools, fonts, Obsidian, and initialize Tmux/Neovim plugins"
+shell = "bash -euo pipefail -c"
 run = """
 set -euo pipefail
 mise install --yes

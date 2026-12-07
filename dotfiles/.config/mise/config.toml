@@ -53,6 +53,7 @@ spectral = "6.17.1"
 
 [tasks.fonts]
 description = "Install MesloLGS NF fonts (Powerlevel10k recommended)"
+shell = "bash -euo pipefail -c"
 run = """
 set -euo pipefail
 FONTS_DIR="${HOME}/.local/share/fonts/NerdFonts"
@@ -85,6 +86,7 @@ echo "[OK] MesloLGS NF fonts verified in ${FONTS_DIR}."
 
 [tasks.obsidian]
 description = "Install Obsidian non-root via Flatpak (--user)"
+shell = "bash -euo pipefail -c"
 run = """
 set -euo pipefail
 if ! command -v flatpak >/dev/null 2>&1; then
@@ -114,6 +116,7 @@ echo "[OK] Obsidian installed successfully. Run with 'obsidian' or launch from d
 
 [tasks.tmux-plugins]
 description = "Install Tmux plugins headlessly via TPM"
+shell = "bash -euo pipefail -c"
 run = """
 set -euo pipefail
 TPM_INSTALL="${HOME}/.tmux/plugins/tpm/bin/install_plugins"
@@ -131,6 +134,7 @@ fi
 
 [tasks.nvim-plugins]
 description = "Bootstrap Neovim plugins and compile native extensions headlessly"
+shell = "bash -euo pipefail -c"
 run = """
 set -euo pipefail
 if command -v nvim >/dev/null 2>&1; then
