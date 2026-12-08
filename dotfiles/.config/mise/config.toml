@@ -37,6 +37,7 @@ gh = "2.102.1"
 acli = "1.3.40-stable"
 "npm:sentry" = "0.49.0"
 "npm:@mermaid-js/mermaid-cli" = { version = "12.2.0", trust_policy_excludes = ["chromium-bidi"] }
+"npm:@opencode/cli" = { version = "2.4.6", allow_builds = ["@opencode/cli"] }
 yarn = "1.22.22"
 
 # Cloud, Infrastructure & Identity
